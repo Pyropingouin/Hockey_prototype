@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3 uid="uid://3k4vl80vnul2"]
+[gd_scene load_steps=7 format=3 uid="uid://3k4vl80vnul2"]
 
 [ext_resource type="Script" uid="uid://ijwoicjnn5y0" path="res://script/pawn.gd" id="1_b0spm"]
 [ext_resource type="PackedScene" uid="uid://cs1ifg4x25gp7" path="res://scene/Energy_bar.tscn" id="2_b0spm"]
@@ -6,6 +6,22 @@
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_w6ftl"]
 radius = 26.0
 height = 102.0
+
+[sub_resource type="Gradient" id="Gradient_w6ftl"]
+offsets = PackedFloat32Array(0, 0.6711712, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_08rbq"]
+gradient = SubResource("Gradient_w6ftl")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_b0spm"]
+offsets = PackedFloat32Array(0.15137614, 0.96330273, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.87058824, 0.87058824, 0.87058824, 0, 0.03211009, 0.03211009, 0.03211009, 1)
 
 [node name="Pawn" type="CharacterBody2D"]
 script = ExtResource("1_b0spm")
@@ -35,3 +51,21 @@ offset_left = 29.0
 offset_top = -53.0
 offset_right = 53.0
 offset_bottom = -7.0
+
+[node name="HitParticles" type="CPUParticles2D" parent="."]
+z_index = 10
+emitting = false
+amount = 12
+texture = SubResource("GradientTexture2D_08rbq")
+lifetime = 1.09
+one_shot = true
+explosiveness = 1.0
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 60.0
+initial_velocity_max = 150.0
+damping_min = 100.0
+damping_max = 200.0
+scale_amount_min = 0.5
+scale_amount_max = 1.2
+color_ramp = SubResource("Gradient_b0spm")

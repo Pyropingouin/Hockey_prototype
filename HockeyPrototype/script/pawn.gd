@@ -16,6 +16,7 @@ extends CharacterBody2D
 @onready var hover_area: Area2D = $HoverArea
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var energy_bar: PanelContainer = $EnergyBar
+@onready var hit_particles: CPUParticles2D = $HitParticles
 
 
 
@@ -486,6 +487,8 @@ func _hit(hit_cell) -> void:
 		
 		
 func _being_hit(aggressorPawn: Node2D, origin_cell: Vector2i) -> void:
+	play_hit_effect()
+
 	DebugLogger.log(DebugLogger.DebugType.PAWN, "%s a été frappé par %s" % [pawn_name, aggressorPawn.pawn_name])
 
 	var push_direction: Vector2i = current_cell - origin_cell
@@ -696,3 +699,7 @@ func animate_pushback(target_cell: Vector2i, target_position: Vector2) -> void:
 	await tween.finished
 
 	current_cell = target_cell
+
+func play_hit_effect() -> void:
+	hit_particles.restart()
+	hit_particles.emitting = true	
