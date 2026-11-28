@@ -22,14 +22,20 @@ var net_position: Vector2i
 var front_position: Vector2i
 var up_position: Vector2i
 var down_position: Vector2i
+var save_recovery_until: int = 0
+
 const MOVE_ODD = 1
 const MOVE_ODD_AFTER_PASS = 0.8
+const SAVE_RECOVERY_TIME: float = 0.7
+
+
 
 @onready var sprite: Sprite2D = $Sprite2D
 
+@onready var save_icon: Sprite2D = $SaveIcon
 
 func _ready() -> void:
-	pass
+	save_icon.hide()
 
 
 func setup(goalie_data: Dictionary, new_team_id: int, new_start_cell: Vector2i) -> void:
@@ -91,6 +97,9 @@ func attempt_save(shooter_reflex: int, distance_penalty: float) -> bool:
 
 		# EventBus.send_log("%s laisse passer le tir !" % goalie_name, Color.ORANGE_RED)		
 
+	if save_successful:
+		save_recovery_until = Time.get_ticks_msec() + int(SAVE_RECOVERY_TIME * 1000)
+		play_save_effect()
 
 	return save_successful
 
@@ -116,6 +125,14 @@ func get_current_cell() -> Vector2i:
 
 
 func move_goalie_prototype(puck_cell: Vector2i, type_of_move: String = "normal") -> void:
+
+	var remaining_time: float = float(save_recovery_until - Time.get_ticks_msec()) / 1000.0
+
+	if remaining_time > 0.0:
+		await get_tree().create_timer(remaining_time).timeout
+
+
+
 	var target_cell: Vector2i
 	var ice_map_layer = get_node("../../IceMapLayer")
 	var puck_zone = ice_map_layer.get_iceRink_zone(puck_cell)
@@ -215,3 +232,30 @@ func animate_goalie_movement(target_cell: Vector2i, zone: String) -> void:
 
 	# Appliquer le déplacement logique
 	ice_map_layer.apply_move(self, current_cell, target_cell)	
+
+func play_save_effect() -> void:
+	var original_position: Vector2 = save_icon.position
+	var shake_strength: float = 5.0
+	var shake_speed: float = 0.04
+
+	save_icon.visible = true
+	save_icon.modulate.a = 1.0
+
+	var tween = create_tween()
+
+	# Shake
+	for i in range(3):
+		tween.tween_property(save_icon, "position", original_position + Vector2(-shake_strength, 0), shake_speed)
+		tween.tween_property(save_icon, "position", original_position + Vector2(shake_strength, 0), shake_speed)
+
+	tween.tween_property(save_icon, "position", original_position, shake_speed)
+
+	# Maintenir l'icone visible
+	tween.tween_interval(0.35)
+
+	# Fade out
+	tween.tween_property(save_icon, "modulate:a", 0.0, 0.45)
+
+	await tween.finished
+
+	save_icon.visible = false
