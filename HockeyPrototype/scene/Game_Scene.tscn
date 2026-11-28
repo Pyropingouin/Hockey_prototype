@@ -1,4 +1,4 @@
-[gd_scene load_steps=82 format=4 uid="uid://dqh2m1tcbosaq"]
+[gd_scene load_steps=83 format=4 uid="uid://dqh2m1tcbosaq"]
 
 [ext_resource type="Script" uid="uid://cidhkgxhabtvw" path="res://script/GameManager.gd" id="1_84jve"]
 [ext_resource type="Script" uid="uid://ev8hg70yht7f" path="res://script/input_controller.gd" id="1_o4n2k"]
@@ -44,9 +44,10 @@
 [ext_resource type="Texture2D" uid="uid://cwvcnk2p28x11" path="res://assets/TileHexago/bandecoin5.png" id="28_uyuwg"]
 [ext_resource type="Texture2D" uid="uid://bcsfdsgqaasr" path="res://assets/TileHexago/bandecoin6.png" id="29_uxxho"]
 [ext_resource type="Texture2D" uid="uid://bv0n2bcmn6nps" path="res://PlaceHolderAIScore.png" id="39_qvvq8"]
-[ext_resource type="PackedScene" uid="uid://ccvn2h6me8tk6" path="res://scene/player_card_display.tscn" id="41_rsjqm"]
+[ext_resource type="PackedScene" uid="uid://ccvn2h6me8tk6" path="res://scene/player_card_display_home.tscn" id="41_rsjqm"]
 [ext_resource type="PackedScene" uid="uid://3fy2awg3rh18" path="res://scene/Pause_Menu.tscn" id="42_o4n2k"]
 [ext_resource type="PackedScene" uid="uid://220uhqycvpb2" path="res://scene/Event_Log_UI.tscn" id="47_8ntsr"]
+[ext_resource type="PackedScene" uid="uid://dn5bpeyx5805i" path="res://scene/player_card_display_away.tscn" id="48_qt2vj"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_o4n2k"]
 texture = ExtResource("2_8ms0i")
@@ -674,17 +675,17 @@ visible = false
 [node name="PlayerCardOverlay" type="CanvasLayer" parent="."]
 
 [node name="Current_Team_Player_Card_Display" parent="PlayerCardOverlay" instance=ExtResource("41_rsjqm")]
-offset_left = 22.0
-offset_top = 718.0
-offset_right = -1538.0
-offset_bottom = 118.0
+offset_left = 426.00006
+offset_top = 720.0
+offset_right = -1134.0
+offset_bottom = 120.0
 scale = Vector2(0.75, 0.75)
 
-[node name="Opposing_Team_Player_Card_Display" parent="PlayerCardOverlay" instance=ExtResource("41_rsjqm")]
-offset_left = 444.0
-offset_top = 718.0
-offset_right = -1116.0
-offset_bottom = 118.0
+[node name="Opposing_Team_Player_Card_Display" parent="PlayerCardOverlay" instance=ExtResource("48_qt2vj")]
+offset_left = 22.0
+offset_top = 720.0
+offset_right = -1538.0
+offset_bottom = 120.0
 scale = Vector2(0.75, 0.75)
 
 [connection signal="puck_is_picked_up" from="IceMapLayer" to="Puck" method="_on_ice_map_layer_puck_is_picked_up"]

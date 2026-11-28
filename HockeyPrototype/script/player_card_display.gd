@@ -7,8 +7,9 @@ extends Control
 @export var strength: int = 2
 @export var reflex: int = 3
 @export var technique: int = 98
-# @export var bubbleHeadTexture: Texture2D
-# @export var fullBodyTexture: Texture2D
+
+
+
 
 @onready var pawn_image: TextureRect = $VBoxCardContainer/TopArea/TextureRectBubbleHead
 @onready var pawn_name_label: Label = $VBoxCardContainer/NameArea/NameLabel
@@ -17,20 +18,3 @@ extends Control
 @onready var pawn_reflex_label: Label = $VBoxCardContainer/BottomArea/BottomAreaGridContainer/StrengthArea/StrengthLabel
 @onready var pawn_technique_label: Label = $VBoxCardContainer/BottomArea/BottomAreaGridContainer/HitArea/HitLabel
 
-
-# func setup(player: Dictionary) -> void:
-# 	print("setup Card")
-
-# 	card_id = player["id"]
-# 	pawn_name_label.text = player["pawn_name"]
-
-
-# 	var stats: Dictionary = player["stats"]
-# 	pawn_image.texture = player["bubblehead"]
-# 	pawn_move_range_label.text = "Speed %s" % stats["move_range"]
-# 	pawn_strength_label.text = "Strength %s" % stats["strength"]
-# 	pawn_reflex_label.text = "Reflex %s" % stats["reflex"]
-# 	pawn_technique_label.text = "Technique %s" % stats["technique"]
-
-
-# 	print("CARD DISPLAY", pawn_image.texture)
