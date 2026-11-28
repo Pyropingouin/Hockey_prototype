@@ -407,6 +407,7 @@ func attempt_hit(
 	if hit_success:
 		await hit_target._being_hit(hitter, hitter.current_cell)
 	else:
+		await hit_target.play_failed_hit_effect()
 		EventBus.send_log("%s rate son plaquage contre %s !" % [hitter.pawn_name, hit_target.pawn_name], Color.ORANGE)
 
 	hitter.spendEnergy(HIT_ENERGY_COST)

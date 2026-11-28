@@ -17,6 +17,7 @@ extends CharacterBody2D
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var energy_bar: PanelContainer = $EnergyBar
 @onready var hit_particles: CPUParticles2D = $HitParticles
+@onready var failed_hit_icon: Sprite2D = get_node_or_null("FailedHitIcon")
 
 
 
@@ -703,3 +704,28 @@ func animate_pushback(target_cell: Vector2i, target_position: Vector2) -> void:
 func play_hit_effect() -> void:
 	hit_particles.restart()
 	hit_particles.emitting = true	
+
+
+func play_failed_hit_effect() -> void:
+	var original_position = failed_hit_icon.position
+	var shake_strength = 3.0
+	var shake_speed = 0.04
+
+	failed_hit_icon.visible = true
+	failed_hit_icon.modulate.a = 100.0
+
+	var tween = create_tween()
+
+	# Shake
+	for i in range(3):
+		tween.tween_property(failed_hit_icon, "position", original_position + Vector2(-shake_strength, 0), shake_speed)
+		tween.tween_property(failed_hit_icon, "position", original_position + Vector2(shake_strength, 0), shake_speed)
+
+	tween.tween_property(failed_hit_icon, "position", original_position, shake_speed)
+
+	# Fade out
+	tween.tween_property(failed_hit_icon, "modulate:a", 0.0, 0.3)
+
+	await tween.finished
+
+	failed_hit_icon.visible = false
