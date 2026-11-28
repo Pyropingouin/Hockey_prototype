@@ -65,22 +65,19 @@ var active_team_action_counter:
 			_end_turn()
 
 var _active_team: int = 1
-var active_team:
+var starting_team: int = 1
+
+var active_team: int:
 	get:
 		return _active_team
 	set(value):
-		DebugLogger.log(
-			DebugLogger.DebugType.GAME_MANAGER,
-			"active_team: %s  -> : %s" % [
-				_active_team,
-				value
-			]
-		)	
+		DebugLogger.log(DebugLogger.DebugType.GAME_MANAGER, "active_team: %s -> %s" % [_active_team, value])
 
 		_active_team = value
+		activeTeamLabel.text = str(_active_team)
+
 		active_team_changed.emit(_active_team)
 		selected_pawn = null
-		pawn_selected.emit(selected_pawn)
 
 var _home_team_score := 0
 var home_team_score:
@@ -205,6 +202,10 @@ func _ready() -> void:
 	_refresh_action_buttons()
 
 func _on_end_turn_button_pressed() -> void:
+
+	if game_state != GameState.PLAYING:
+		return
+
 	active_team_action_counter = 0
 
 	if active_team == 1:
@@ -659,23 +660,25 @@ func spawn_goalie(
 
 	IceMapLayer.place_pawn_on_cell(goalie, goalie.front_position)
 
-func reset_board():
-	
+func reset_board() -> void:
 	active_team_action_counter = 0
 
 	for pawn in players_container.get_children():
 		if pawn.has_method("reset_board"):
 			pawn.reset_board()
 
-	puck.reset_board()		
+	puck.reset_board()
+
+	IceMapLayer.update_occupancy()
+
+	active_team = starting_team
 
 func update_action_counter(action_cost: int, action_type: String = "normal") -> void:
+	if game_state != GameState.PLAYING:
+		return
 	
-
-	if game_state == GameState.PLAYING:
 		
-		goalies_take_turn(action_type)
-
+	goalies_take_turn(action_type)
 	active_team_action_counter += action_cost
 	
 	
@@ -699,8 +702,11 @@ func _on_goal_scored(goal_type):
 
 	if goal_type == "away":
 		home_team_score += 1
+		starting_team = 2
 	elif goal_type == "home":
 		away_team_score += 1
+		starting_team = 1
+
 
 	homeTeamScoreLabel.text = str(home_team_score)
 	awayTeamScoreLabel.text = str(away_team_score)
@@ -762,6 +768,10 @@ func _on_continue_button_pressed() -> void:
 	reset_board()
 	game_state = GameState.PLAYING
 	_refresh_action_buttons()
+
+
+	if active_team == 2:
+		ai_turn()
 
 
 func _pause_game() -> void:
