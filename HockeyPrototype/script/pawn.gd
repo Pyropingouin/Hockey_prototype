@@ -492,12 +492,9 @@ func _being_hit(aggressorPawn: Node2D, origin_cell: Vector2i) -> void:
 
 	DebugLogger.log(DebugLogger.DebugType.PAWN, "%s a été frappé par %s" % [pawn_name, aggressorPawn.pawn_name])
 
-	var push_direction: Vector2i = current_cell - origin_cell
-	var new_position_after_hit: Vector2i = current_cell + push_direction
+	var new_position_after_hit: Vector2i = get_pushback_cell(origin_cell)
 
-	DebugLogger.log(DebugLogger.DebugType.PAWN, "Direction: %s | NewPos: %s" % [push_direction, new_position_after_hit])
-
-	if IceMapLayer.can_push_pawn_to(self, new_position_after_hit):
+	if new_position_after_hit != current_cell:
 		var drop_puck_position: Vector2i = current_cell
 		var target_position: Vector2 = IceMapLayer.to_global(IceMapLayer.map_to_local(new_position_after_hit))
 
@@ -510,11 +507,36 @@ func _being_hit(aggressorPawn: Node2D, origin_cell: Vector2i) -> void:
 		IceMapLayer.place_pawn_on_cell(self, current_cell)
 
 	else:
-		DebugLogger.log(DebugLogger.DebugType.PAWN, "Stun!")
+		DebugLogger.log(DebugLogger.DebugType.PAWN, "Stun : aucune case disponible !")
 
 		if hasPuck:
 			hasPuck = false
 			emit_signal("dropping_puck", origin_cell)
+
+
+func get_pushback_cell(origin_cell: Vector2i) -> Vector2i:
+	var available_cells: Array[Vector2i] = IceMapLayer.get_usable_surrounding_cells(current_cell)
+
+	if available_cells.is_empty():
+		return current_cell
+
+	var pawn_position: Vector2 = IceMapLayer.map_to_local(current_cell)
+	var aggressor_position: Vector2 = IceMapLayer.map_to_local(origin_cell)
+	var push_direction: Vector2 = (pawn_position - aggressor_position).normalized()
+
+	var best_cell: Vector2i = current_cell
+	var best_score: float = -INF
+
+	for cell in available_cells:
+		var cell_position: Vector2 = IceMapLayer.map_to_local(cell)
+		var cell_direction: Vector2 = (cell_position - pawn_position).normalized()
+		var score: float = push_direction.dot(cell_direction)
+
+		if score > best_score:
+			best_score = score
+			best_cell = cell
+
+	return best_cell			
 	
 
 func _on_other_pawn_hit_attempt(hit_cell: Vector2i, origin_cell: Vector2i, aggressorPawn: Node2D) -> void:
