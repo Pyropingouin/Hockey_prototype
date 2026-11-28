@@ -167,13 +167,10 @@ func move_goalie_prototype(puck_cell: Vector2i, type_of_move: String = "normal")
 
 		if move_success:
 			if ice_map_layer.can_move_pawn_to(self, current_cell, target_cell):
-				ice_map_layer.apply_move(self, current_cell, target_cell)
-				update_goalie_sprite(puck_zone)
+				await animate_goalie_movement(target_cell, puck_zone)
 	else:
 		if ice_map_layer.can_move_pawn_to(self, current_cell, target_cell):
-				ice_map_layer.apply_move(self, current_cell, target_cell)
-				update_goalie_sprite(puck_zone)
-
+				await animate_goalie_movement(target_cell, puck_zone)
 
 	
 
@@ -188,4 +185,33 @@ func update_goalie_sprite(zone: String) -> void:
 	sprite.texture = goalie_textures[texture_key]
 	sprite.flip_h = team_id == 1		
 
-	
+func animate_goalie_movement(target_cell: Vector2i, zone: String) -> void:
+	var ice_map_layer = get_node("../../IceMapLayer")
+	var target_position: Vector2 = ice_map_layer.to_global(ice_map_layer.map_to_local(target_cell))
+	var duration: float = 0.25
+
+	# Conserver temporairement l'ancien sprite
+	var old_sprite: Sprite2D = sprite.duplicate() as Sprite2D
+	add_child(old_sprite)
+
+	# Préparer le nouveau sprite
+	update_goalie_sprite(zone)
+	sprite.self_modulate.a = 0.0
+
+	var tween = create_tween()
+
+	# Déplacement du gardien
+	tween.tween_property(self, "global_position", target_position, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	# Disparition de l'ancien sprite
+	tween.parallel().tween_property(old_sprite, "self_modulate:a", 0.0, duration)
+
+	# Apparition du nouveau sprite
+	tween.parallel().tween_property(sprite, "self_modulate:a", 1.0, duration)
+
+	await tween.finished
+
+	old_sprite.queue_free()
+
+	# Appliquer le déplacement logique
+	ice_map_layer.apply_move(self, current_cell, target_cell)	
