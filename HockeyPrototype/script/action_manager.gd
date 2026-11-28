@@ -405,7 +405,7 @@ func attempt_hit(
 	await hitter.play_second_hit_animation_and_wait()
 
 	if hit_success:
-		hitter._hit(hit_target.current_cell)
+		await hit_target._being_hit(hitter, hitter.current_cell)
 	else:
 		EventBus.send_log("%s rate son plaquage contre %s !" % [hitter.pawn_name, hit_target.pawn_name], Color.ORANGE)
 

@@ -485,58 +485,32 @@ func _hit(hit_cell) -> void:
 		)		
 		
 		
-func _being_hit(aggressorPawn: Node2D, origin_cell) -> void:
+func _being_hit(aggressorPawn: Node2D, origin_cell: Vector2i) -> void:
+	DebugLogger.log(DebugLogger.DebugType.PAWN, "%s a été frappé par %s" % [pawn_name, aggressorPawn.pawn_name])
 
-	DebugLogger.log(
-		DebugLogger.DebugType.PAWN,
-		"%s a été FRAPPÉ ✅ par %s" % [name, aggressorPawn.name]
-	)	
-	DebugLogger.log(
-		DebugLogger.DebugType.PAWN,
-		" Force de l'agresseur %s" % aggressorPawn.strength
-	)			
-
-	
-	
 	var push_direction: Vector2i = current_cell - origin_cell
 	var new_position_after_hit: Vector2i = current_cell + push_direction
 
-	DebugLogger.log(
-		DebugLogger.DebugType.PAWN,
-		"direction: %s | NewPos : %s" % [
-			push_direction,
-			new_position_after_hit
-		]
-	)	
+	DebugLogger.log(DebugLogger.DebugType.PAWN, "Direction: %s | NewPos: %s" % [push_direction, new_position_after_hit])
 
-
-	#Vérifier si il est possible de déplacer le joueur 
-
-	if (IceMapLayer.can_push_pawn_to(self, new_position_after_hit)):
-		var drop_puck_position = current_cell
-		current_cell = new_position_after_hit
-		#Ne pas call Icemap, trouve autre façon à traver GameManager
-		IceMapLayer.place_pawn_on_cell(self,current_cell)
+	if IceMapLayer.can_push_pawn_to(self, new_position_after_hit):
+		var drop_puck_position: Vector2i = current_cell
+		var target_position: Vector2 = IceMapLayer.to_global(IceMapLayer.map_to_local(new_position_after_hit))
 
 		if hasPuck:
 			hasPuck = false
 			emit_signal("dropping_puck", drop_puck_position)
 
-	
-	else:
-		#TODO Trouver si stun ou déplacer ailleurs
+		await animate_pushback(new_position_after_hit, target_position)
 
-		DebugLogger.log(
-			DebugLogger.DebugType.PAWN,
-			"stun!"
-		)		
-	
-		
-		## TODO POTENTIEL BUG
+		IceMapLayer.place_pawn_on_cell(self, current_cell)
+
+	else:
+		DebugLogger.log(DebugLogger.DebugType.PAWN, "Stun!")
+
 		if hasPuck:
 			hasPuck = false
 			emit_signal("dropping_puck", origin_cell)
-
 	
 
 func _on_other_pawn_hit_attempt(hit_cell: Vector2i, origin_cell: Vector2i, aggressorPawn: Node2D) -> void:
@@ -704,3 +678,21 @@ func shake_energy_bar(shake_strength, shake_speed) -> void:
 		original_position,
 		shake_speed
 	)
+
+func animate_pushback(target_cell: Vector2i, target_position: Vector2) -> void:
+	var direction = (target_position - global_position).normalized()
+	var initial_rotation = animated_sprite.rotation
+	var tilt = deg_to_rad(20) * direction.x
+
+	var tween = create_tween()
+
+	# Impact et glissement simultanés
+	tween.tween_property(animated_sprite, "rotation", initial_rotation + tilt, 0.05)
+	tween.parallel().tween_property(self, "global_position", target_position, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+	# Stabilisation
+	tween.tween_property(animated_sprite, "rotation", initial_rotation, 0.10)
+
+	await tween.finished
+
+	current_cell = target_cell
