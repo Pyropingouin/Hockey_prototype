@@ -493,18 +493,24 @@ func _being_hit(aggressorPawn: Node2D, origin_cell: Vector2i) -> void:
 	DebugLogger.log(DebugLogger.DebugType.PAWN, "%s a été frappé par %s" % [pawn_name, aggressorPawn.pawn_name])
 
 	var new_position_after_hit: Vector2i = get_pushback_cell(origin_cell)
+	var drop_puck_position: Vector2i = current_cell
 
 	if new_position_after_hit != current_cell:
-		var drop_puck_position: Vector2i = current_cell
 		var target_position: Vector2 = IceMapLayer.to_global(IceMapLayer.map_to_local(new_position_after_hit))
-
-		if hasPuck:
-			hasPuck = false
-			emit_signal("dropping_puck", drop_puck_position)
 
 		await animate_pushback(new_position_after_hit, target_position)
 
 		IceMapLayer.place_pawn_on_cell(self, current_cell)
+		IceMapLayer.update_occupancy()
+
+	else:
+		DebugLogger.log(DebugLogger.DebugType.PAWN, "Stun : aucune case disponible !")
+		drop_puck_position = origin_cell
+
+	# Perte de la rondelle après le pushback
+	if hasPuck:
+		hasPuck = false
+		emit_signal("dropping_puck", drop_puck_position)
 
 	else:
 		DebugLogger.log(DebugLogger.DebugType.PAWN, "Stun : aucune case disponible !")
